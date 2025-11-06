@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Confirmation | AB Mart</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #3a86ff;
+            --secondary-color: #ff006e;
+            --accent-color: #8338ec;
+            --light-bg: #f8f9fa;
+            --dark-bg: #212529;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar-custom {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.8rem;
+            color: white !important;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+        }
+        
+        .confirmation-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .confirmation-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+        
+        .confirmation-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .success-icon {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 3rem;
+            color: #28a745;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .order-info-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .info-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        
+        .product-img {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+            border-radius: 8px;
+            background-color: white;
+            padding: 5px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .order-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .order-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        
+        .order-summary {
+            background-color: var(--light-bg);
+            border-radius: 10px;
+            padding: 20px;
+        }
+        
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .total {
+            font-weight: 700;
+            font-size: 1.2rem;
+            border-top: 2px solid #dee2e6;
+            padding-top: 10px;
+            margin-top: 10px;
+        }
+        
+        .shipping-info {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+            margin: 20px 0;
+        }
+        
+        .timeline:before {
+            content: '';
+            position: absolute;
+            left: 10px;
+            top: 0;
+            height: 100%;
+            width: 2px;
+            background-color: var(--primary-color);
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        
+        .timeline-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .timeline-item:before {
+            content: '';
+            position: absolute;
+            left: -30px;
+            top: 5px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            border: 3px solid white;
+            box-shadow: 0 0 0 2px var(--primary-color);
+        }
+        
+        .timeline-item.completed:before {
+            background-color: #28a745;
+            border-color: white;
+            box-shadow: 0 0 0 2px #28a745;
+        }
+        
+        .btn-continue {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+        }
+        
+        .btn-continue:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .tracking-id {
+            font-family: monospace;
+            font-size: 1.2rem;
+            letter-spacing: 1px;
+            background-color: #f8f9fa;
+            padding: 8px 15px;
+            border-radius: 5px;
+            border: 1px dashed #dee2e6;
+        }
+        
+        .estimated-delivery {
+            background: linear-gradient(135deg, #e6f7ff, #f0f7ff);
+            border-left: 4px solid var(--primary-color);
+            padding: 15px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-store me-2"></i>AB Mart
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarContent">
+                <div class="ms-lg-auto me-lg-3 my-3 my-lg-0">
+                    <span class="text-white">Order Confirmation</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Confirmation Content -->
+    <div class="container py-5 confirmation-container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="confirmation-card mb-4">
+                    <div class="confirmation-header">
+                        <div class="success-icon">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <h2 class="mb-2">Order Confirmed!</h2>
+                        <p class="mb-0">Thank you for your purchase</p>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center mb-4">
+                            <div class="col-md-12">
+                                <p class="lead">Your order has been successfully placed and is being processed.</p>
+                                <div class="tracking-id mb-3">
+                                    Order ID: <span id="order-id">ABM-98345621</span>
+                                </div>
+                                <p class="text-muted">A confirmation email has been sent to your email address.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-7">
+                                <!-- Order Timeline -->
+                                <div class="order-info-card">
+                                    <h4 class="mb-4"><i class="fas fa-list-alt me-2"></i>Order Status</h4>
+                                    <div class="timeline">
+                                        <div class="timeline-item completed">
+                                            <h6 class="mb-1">Order Placed</h6>
+                                            <p class="text-muted mb-0">Just now</p>
+                                        </div>
+                                        <div class="timeline-item">
+                                            <h6 class="mb-1">Order Confirmed</h6>
+                                            <p class="text-muted mb-0">Usually within an hour</p>
+                                        </div>
+                                        <div class="timeline-item">
+                                            <h6 class="mb-1">Shipped</h6>
+                                            <p class="text-muted mb-0">Within 24 hours</p>
+                                        </div>
+                                        <div class="timeline-item">
+                                            <h6 class="mb-1">Out for Delivery</h6>
+                                            <p class="text-muted mb-0">Estimated <span id="delivery-date"></span></p>
+                                        </div>
+                                        <div class="timeline-item">
+                                            <h6 class="mb-1">Delivered</h6>
+                                            <p class="text-muted mb-0">Estimated <span id="delivery-date-end"></span></p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="estimated-delivery mt-4">
+                                        <h6 class="mb-1"><i class="fas fa-truck me-2"></i>Estimated Delivery</h6>
+                                        <p class="mb-0 fw-bold" id="delivery-range"></p>
+                                    </div>
+                                </div>
+                                
+                                <!-- Shipping Information -->
+                                <div class="shipping-info">
+                                    <h4 class="mb-3"><i class="fas fa-shipping-fast me-2"></i>Shipping Details</h4>
+                                    <div id="shipping-details">
+                                        <p class="mb-1" id="confirmation-shipping-name"></p>
+                                        <p class="mb-1 text-muted small" id="confirmation-shipping-address"></p>
+                                        <p class="mb-1 text-muted small" id="confirmation-shipping-city"></p>
+                                        <p class="mb-0 text-muted small" id="confirmation-shipping-phone"></p>
+                                    </div>
+                                </div>
+                                
+                                <!-- Payment Information -->
+                                <div class="order-info-card">
+                                    <h4 class="mb-3"><i class="fas fa-credit-card me-2"></i>Payment Information</h4>
+                                    <div class="info-item">
+                                        <span>Payment Method:</span>
+                                        <span id="payment-method"></span>
+                                    </div>
+                                    <div class="info-item">
+                                        <span>Payment Status:</span>
+                                        <span class="badge bg-success" id="payment-status">Paid</span>
+                                    </div>
+                                    <div id="card-details">
+                                        <div class="info-item">
+                                            <span>Card Ending:</span>
+                                            <span id="card-ending"></span>
+                                        </div>
+                                        <div class="info-item">
+                                            <span>Expiry Date:</span>
+                                            <span id="card-expiry"></span>
+                                        </div>
+                                    </div>
+                                    <div id="upi-details">
+                                        <div class="info-item">
+                                            <span>UPI ID:</span>
+                                            <span id="upi-id"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-5">
+                                <!-- Order Summary -->
+                                <div class="confirmation-card">
+                                    <div class="card-body">
+                                        <h4 class="mb-4">Order Summary</h4>
+                                        
+                                        <!-- Order Items Container -->
+                                        <div id="order-items-container" class="mb-4">
+                                            <!-- Will be populated by JavaScript -->
+                                        </div>
+                                        
+                                        <hr>
+                                        
+                                        <!-- Order Summary -->
+                                        <div class="order-summary">
+                                            <div class="summary-item">
+                                                <span>Subtotal</span>
+                                                <span id="confirmation-subtotal">₹0</span>
+                                            </div>
+                                            <div class="summary-item">
+                                                <span>Shipping</span>
+                                                <span id="confirmation-shipping">₹50</span>
+                                            </div>
+                                            <div class="summary-item">
+                                                <span>Tax</span>
+                                                <span id="confirmation-tax">₹0</span>
+                                            </div>
+                                            <div class="summary-item total">
+                                                <span>Total</span>
+                                                <span id="confirmation-total">₹0</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Support Card -->
+                                <div class="order-info-card text-center">
+                                    <div class="mb-3">
+                                        <i class="fas fa-headset fa-2x text-primary"></i>
+                                    </div>
+                                    <h5>Need Help?</h5>
+                                    <p class="text-muted">Contact our customer support for assistance with your order</p>
+                                    <div class="d-grid gap-2">
+                                        <a href="contact.html" class="btn btn-outline-primary">Contact Support</a>
+                                        <a href="index.html" class="btn btn-continue">Continue Shopping</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap & jQuery JS -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Function to display order items
+        function displayOrderItems() {
+            const orderItemsContainer = document.getElementById('order-items-container');
+            
+            // Get checkout data from localStorage
+            const checkoutData = JSON.parse(localStorage.getItem('checkoutData'));
+            
+            if (!checkoutData || !checkoutData.items || checkoutData.items.length === 0) {
+                orderItemsContainer.innerHTML = `
+                    <div class="alert alert-warning">
+                        No order items found. <a href="index.html">Continue shopping</a>.
+                    </div>
+                `;
+                return;
+            }
+            
+            orderItemsContainer.innerHTML = '';
+            
+            checkoutData.items.forEach(item => {
+                const orderItem = document.createElement('div');
+                orderItem.className = 'order-item';
+                
+                orderItem.innerHTML = `
+                    <img src="${item.image}" alt="${item.name}" class="product-img me-3" onerror="this.src='https://via.placeholder.com/60'">
+                    <div class="flex-grow-1">
+                        <h6 class="mb-0">${item.name}</h6>
+                        <small class="text-muted">Quantity: ${item.quantity || 1}</small>
+                    </div>
+                    <div class="text-end">
+                        <h6 class="mb-0">${item.price}</h6>
+                    </div>
+                `;
+                
+                orderItemsContainer.appendChild(orderItem);
+            });
+            
+            // Update summary
+            document.getElementById('confirmation-subtotal').textContent = '₹' + checkoutData.subtotal.toLocaleString('en-IN');
+            document.getElementById('confirmation-shipping').textContent = '₹' + checkoutData.shipping.toLocaleString('en-IN');
+            document.getElementById('confirmation-tax').textContent = '₹' + checkoutData.tax.toLocaleString('en-IN');
+            document.getElementById('confirmation-total').textContent = '₹' + checkoutData.total.toLocaleString('en-IN');
+        }
+        
+        // Function to display shipping and payment information
+        function displayOrderDetails() {
+            // Get checkout data from localStorage
+            const checkoutData = JSON.parse(localStorage.getItem('checkoutData'));
+            
+            if (!checkoutData) {
+                return;
+            }
+            
+            // Display shipping information
+            if (checkoutData.shippingAddress) {
+                document.getElementById('confirmation-shipping-name').textContent = checkoutData.shippingAddress.name;
+                document.getElementById('confirmation-shipping-address').textContent = checkoutData.shippingAddress.line1;
+                if (checkoutData.shippingAddress.line2) {
+                    document.getElementById('confirmation-shipping-address').textContent += ', ' + checkoutData.shippingAddress.line2;
+                }
+                document.getElementById('confirmation-shipping-city').textContent = 
+                    `${checkoutData.shippingAddress.city}, ${checkoutData.shippingAddress.state} ${checkoutData.shippingAddress.pincode}, ${checkoutData.shippingAddress.country}`;
+                document.getElementById('confirmation-shipping-phone').textContent = `Phone: ${checkoutData.shippingAddress.phone}`;
+            }
+            
+            // Display payment information
+            document.getElementById('payment-method').textContent = checkoutData.paymentMethod;
+            
+            if (checkoutData.paymentMethod === 'Credit/Debit Card' && checkoutData.cardDetails) {
+                document.getElementById('card-details').style.display = 'block';
+                document.getElementById('upi-details').style.display = 'none';
+                document.getElementById('card-ending').textContent = `**** ${checkoutData.cardDetails.lastFour}`;
+                document.getElementById('card-expiry').textContent = checkoutData.cardDetails.expiry;
+            } else if (checkoutData.paymentMethod === 'UPI' && checkoutData.upiId) {
+                document.getElementById('card-details').style.display = 'none';
+                document.getElementById('upi-details').style.display = 'block';
+                document.getElementById('upi-id').textContent = checkoutData.upiId;
+            } else {
+                document.getElementById('card-details').style.display = 'none';
+                document.getElementById('upi-details').style.display = 'none';
+                
+                // For COD, update payment status
+                if (checkoutData.paymentMethod === 'Cash on Delivery') {
+                    document.getElementById('payment-status').textContent = 'Pending';
+                    document.getElementById('payment-status').className = 'badge bg-warning';
+                }
+            }
+            
+            // Generate a random order ID
+            const orderId = 'ABM-' + Math.floor(10000000 + Math.random() * 90000000);
+            document.getElementById('order-id').textContent = orderId;
+            
+            // Set estimated delivery dates (3-5 days from now)
+            const today = new Date();
+            const deliveryStart = new Date(today);
+            deliveryStart.setDate(today.getDate() + 3);
+            
+            const deliveryEnd = new Date(today);
+            deliveryEnd.setDate(today.getDate() + 5);
+            
+            const options = { month: 'short', day: 'numeric' };
+            document.getElementById('delivery-date').textContent = deliveryStart.toLocaleDateString('en-US', options);
+            document.getElementById('delivery-date-end').textContent = deliveryEnd.toLocaleDateString('en-US', options);
+            document.getElementById('delivery-range').textContent = 
+                deliveryStart.toLocaleDateString('en-US', options) + ' - ' + deliveryEnd.toLocaleDateString('en-US', options);
+        }
+        
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            displayOrderItems();
+            displayOrderDetails();
+        });
+    </script>
+</body>
+</html>

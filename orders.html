@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Orders - AB Mart</title>
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <style>
+    :root {
+      --primary-color: #3a86ff;
+      --secondary-color: #ff006e;
+      --accent-color: #8338ec;
+      --light-bg: #f8f9fa;
+      --dark-bg: #212529;
+    }
+    
+    body {
+      background-color: #f8f9fa;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    .navbar-custom {
+      background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    .navbar-brand {
+      font-weight: 700;
+      font-size: 1.8rem;
+      color: white !important;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+    }
+    
+    .search-container {
+      position: relative;
+      width: 100%;
+      max-width: 500px;
+    }
+    
+    .search-container input {
+      border-radius: 50px;
+      padding-left: 20px;
+      border: none;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    
+    .cart-icon, .user-icon {
+      position: relative;
+      cursor: pointer;
+      color: white;
+      font-size: 1.5rem;
+      transition: transform 0.3s;
+      margin-left: 15px;
+    }
+    
+    .cart-icon:hover, .user-icon:hover {
+      transform: scale(1.1);
+    }
+    
+    #cart-count {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background-color: var(--secondary-color);
+      color: white;
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: bold;
+    }
+    
+    .orders-container {
+      max-width: 1000px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+    
+    .orders-header {
+      background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+      color: white;
+      padding: 1.5rem;
+      border-radius: 10px 10px 0 0;
+      margin-bottom: 0;
+    }
+    
+    .order-card {
+      border-radius: 0 0 10px 10px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+      background: white;
+      margin-bottom: 2rem;
+      overflow: hidden;
+    }
+    
+    .order-summary {
+      padding: 1.5rem;
+      border-bottom: 1px solid #eee;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .order-summary:hover {
+      background-color: #f9f9f9;
+    }
+    
+    .order-details {
+      padding: 0;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease-out;
+    }
+    
+    .order-details.expanded {
+      max-height: 1000px;
+    }
+    
+    .order-item {
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid #f0f0f0;
+      display: flex;
+    }
+    
+    .order-item:last-child {
+      border-bottom: none;
+    }
+    
+    .order-item-img {
+      width: 80px;
+      height: 80px;
+      object-fit: contain;
+      margin-right: 1rem;
+      background: #f8f9fa;
+      padding: 5px;
+      border-radius: 5px;
+    }
+    
+    .order-item-details {
+      flex: 1;
+    }
+    
+    .order-status {
+      padding: 0.5rem 1rem;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    
+    .status-delivered {
+      background-color: #e6f7ee;
+      color: #0cbc87;
+    }
+    
+    .status-shipped {
+      background-color: #e6f0ff;
+      color: #3a86ff;
+    }
+    
+    .status-processing {
+      background-color: #fff4e6;
+      color: #ff9f43;
+    }
+    
+    .status-cancelled {
+      background-color: #ffe6e6;
+      color: #ff6b6b;
+    }
+    
+    .order-actions {
+      padding: 1rem 1.5rem;
+      background: #f8f9fa;
+      display: flex;
+      justify-content: flex-end;
+      gap: 1rem;
+    }
+    
+    .no-orders {
+      text-align: center;
+      padding: 3rem;
+      color: #6c757d;
+    }
+    
+    .no-orders i {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+      color: #dee2e6;
+    }
+    
+    .footer {
+      background: linear-gradient(135deg, var(--dark-bg), #000);
+      color: white;
+      padding: 2rem 0;
+      margin-top: 3rem;
+    }
+    
+    /* User dropdown styles */
+    .user-dropdown {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 100%;
+      background-color: white;
+      min-width: 160px;
+      box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+      z-index: 1000;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    
+    .user-dropdown.show {
+      display: block;
+    }
+    
+    .user-dropdown a {
+      color: black;
+      padding: 12px 16px;
+      text-decoration: none;
+      display: block;
+      transition: background-color 0.3s;
+    }
+    
+    .user-dropdown a:hover {
+      background-color: #f1f1f1;
+    }
+    
+    .user-container {
+      position: relative;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <nav class="navbar navbar-expand-lg navbar-dark navbar-custom sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">
+        <i class="fas fa-store me-2"></i>AB Mart
+      </a>
+      
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      
+      <div class="collapse navbar-collapse" id="navbarContent">
+        <div class="search-container ms-lg-auto me-lg-3 my-3 my-lg-0">
+          <input type="text" id="searchInput" class="form-control" placeholder="Search products...">
+          <span class="position-absolute top-50 end-0 translate-middle-y me-2">
+            <i class="fas fa-search text-muted"></i>
+          </span>
+        </div>
+        
+        <div class="cart-icon ms-lg-3" onclick="goToCartPage()">
+          <i class="fas fa-shopping-cart"></i>
+          <span id="cart-count" class="badge bg-danger">0</span>
+        </div>
+  
+        <div class="user-container">
+          <div class="user-icon" id="userIcon" onclick="toggleUserDropdown()">
+            <i class="fas fa-user-circle"></i>
+          </div>
+          <div class="user-dropdown" id="userDropdown">
+            <a href="#" id="loginLink" data-bs-toggle="modal" data-bs-target="#authModal" style="display: none;">Login / Register</a>
+            <a href="profile.html" id="profileLink">My Profile</a>
+            <a href="orders.html" id="ordersLink">My Orders</a>
+            <a href="#" id="logoutLink" onclick="logout()">Logout</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Orders Content -->
+  <div class="orders-container">
+    <h1 class="orders-header">My Orders</h1>
+    
+    <div id="orders-list">
+      <!-- Orders will be dynamically inserted here -->
+      <div class="no-orders" id="no-orders-message">
+        <i class="fas fa-shopping-bag"></i>
+        <h3>No orders yet</h3>
+        <p>You haven't placed any orders. Start shopping to see your orders here.</p>
+        <a href="index.html" class="btn btn-primary">Start Shopping</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer text-center">
+    <div class="container">
+      <p class="mb-0">&copy; 2025 AB Mart. All rights reserved.</p>
+      <div class="mt-2">
+        <a href="#" class="text-white me-3"><i class="fab fa-facebook-f"></i></a>
+        <a href="#" class="text-white me-3"><i class="fab fa-twitter"></i></a>
+        <a href="#" class="text-white me-3"><i class="fab fa-instagram"></i></a>
+        <a href="#" class="text-white"><i class="fab fa-linkedin-in"></i></a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Order Details Modal -->
+  <div class="modal fade" id="orderDetailsModal" tabindex="-1" aria-labelledby="orderDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="orderDetailsModalLabel">Order Details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="modalOrderDetails">
+          <!-- Order details will be inserted here -->
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap & jQuery JS -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyBVyHVhE0TpIUJ8yxrvgjbbDmuIN4ewKQY",
+      authDomain: "ecomdata-87c7d.firebaseapp.com",
+      databaseURL: "https://ecomdata-87c7d-default-rtdb.firebaseio.com",
+      projectId: "ecomdata-87c7d",
+      storageBucket: "ecomdata-87c7d.firebasestorage.app",
+      messagingSenderId: "840635670817",
+      appId: "1:840635670817:web:6123244717eda585b41e60"
+    };
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    
+    let currentUser = null;
+
+    // Check authentication state
+    function checkAuthState() {
+      auth.onAuthStateChanged(user => {
+        // Your existing auth code
+      });
+    }
+
+    // Load user orders from Firestore
+    function loadUserOrders() {
+      if (!currentUser) return;
+      
+      // Try to fetch from purchases collection
+      fetchOrdersFromPurchases();
+    }
+
+    // Function to fetch orders from purchases collection
+    function fetchOrdersFromPurchases() {
+      if (!currentUser) return;
+      
+      console.log("Fetching orders for user:", currentUser.uid);
+      
+      // First try the indexed query
+      db.collection("purchases")
+        .where("userId", "==", currentUser.uid)
+        .orderBy("purchaseDate", "desc")
+        .get()
+        .then((querySnapshot) => {
+          displayOrders(querySnapshot);
+        })
+        .catch((error) => {
+          console.error("Error with indexed query: ", error);
+          
+          // If the indexed query fails, try a fallback approach
+          if (error.code === 'failed-precondition') {
+            // Fallback: Get all purchases and filter client-side
+            db.collection("purchases").get()
+              .then((querySnapshot) => {
+                // Filter by userId client-side
+                const userPurchases = [];
+                querySnapshot.forEach((doc) => {
+                  const purchase = doc.data();
+                  if (purchase.userId === currentUser.uid) {
+                    userPurchases.push({ id: doc.id, ...purchase });
+                  }
+                });
+                
+                // Sort by purchaseDate descending
+                userPurchases.sort((a, b) => {
+                  const dateA = a.purchaseDate ? a.purchaseDate.toDate() : new Date(0);
+                  const dateB = b.purchaseDate ? b.purchaseDate.toDate() : new Date(0);
+                  return dateB - dateA;
+                });
+                
+                displayOrdersFromArray(userPurchases);
+              })
+              .catch((error) => {
+                console.error("Error with fallback query: ", error);
+                showError("Error loading orders. Please try again later.");
+              });
+          } else {
+            showError("Error loading orders: " + error.message);
+          }
+        });
+    }
+
+    // Display orders from query snapshot
+    function displayOrders(querySnapshot) {
+      const ordersList = document.getElementById('orders-list');
+      const noOrdersMessage = document.getElementById('no-orders-message');
+      
+      if (querySnapshot.empty) {
+        noOrdersMessage.style.display = 'block';
+        ordersList.innerHTML = '';
+        console.log("No orders found in purchases collection");
+        return;
+      }
+      
+      noOrdersMessage.style.display = 'none';
+      
+      let ordersHTML = '';
+      
+      querySnapshot.forEach((doc) => {
+        const order = doc.data();
+        ordersHTML += createOrderHTML(doc.id, order);
+      });
+      
+      ordersList.innerHTML = ordersHTML;
+    }
+
+    // Display orders from array
+    function displayOrdersFromArray(ordersArray) {
+      const ordersList = document.getElementById('orders-list');
+      const noOrdersMessage = document.getElementById('no-orders-message');
+      
+      if (ordersArray.length === 0) {
+        noOrdersMessage.style.display = 'block';
+        ordersList.innerHTML = '';
+        console.log("No orders found in purchases collection");
+        return;
+      }
+      
+      noOrdersMessage.style.display = 'none';
+      
+      let ordersHTML = '';
+      
+      ordersArray.forEach((order) => {
+        ordersHTML += createOrderHTML(order.id, order);
+      });
+      
+      ordersList.innerHTML = ordersHTML;
+    }
+
+    // Create order HTML
+    function createOrderHTML(orderId, order) {
+      const orderDate = order.purchaseDate ? order.purchaseDate.toDate().toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      }) : 'Date not available';
+      
+      let statusClass = '';
+      switch(order.status) {
+        case 'delivered':
+          statusClass = 'status-delivered';
+          break;
+        case 'shipped':
+          statusClass = 'status-shipped';
+          break;
+        case 'processing':
+          statusClass = 'status-processing';
+          break;
+        case 'cancelled':
+          statusClass = 'status-cancelled';
+          break;
+        default:
+          statusClass = 'status-processing';
+      }
+      
+      return `
+        <div class="order-card">
+          <div class="order-summary" onclick="toggleOrderDetails('${orderId}')">
+            <div>
+              <h5 class="mb-1">Order #${orderId.substring(0, 8)}</h5>
+              <p class="mb-1 text-muted">Placed on ${orderDate}</p>
+              <p class="mb-0">${order.productName} | Total: ₹${order.productPrice.toLocaleString('en-IN')}</p>
+            </div>
+            <div>
+              <span class="order-status ${statusClass}">${order.status || 'processing'}</span>
+            </div>
+          </div>
+          
+          <div class="order-details" id="order-details-${orderId}">
+            <div class="order-item">
+              <img src="${order.productImage}" alt="${order.productName}" class="order-item-img">
+              <div class="order-item-details">
+                <h6 class="mb-1">${order.productName}</h6>
+                <p class="mb-1 text-muted">Quantity: ${order.quantity || 1}</p>
+                <p class="mb-0">Price: ₹${order.productPrice.toLocaleString('en-IN')}</p>
+              </div>
+              <div>
+                <p class="mb-0 fw-bold">₹${order.productPrice.toLocaleString('en-IN')}</p>
+              </div>
+            </div>
+            
+            <div class="order-actions">
+              <button class="btn btn-outline-primary" onclick="viewOrderDetailsFromPurchase('${orderId}')">
+                <i class="fas fa-eye me-1"></i> View Details
+              </button>
+              ${(order.status === 'processing' || !order.status) ? `
+                <button class="btn btn-outline-danger" onclick="cancelOrderFromPurchase('${orderId}')">
+                  <i class="fas fa-times me-1"></i> Cancel Order
+                </button>
+              ` : ''}
+              ${order.status === 'delivered' ? `
+                <button class="btn btn-outline-success" onclick="reorderFromPurchase('${orderId}')">
+                  <i class="fas fa-shopping-cart me-1"></i> Reorder
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Show error message
+    function showError(message) {
+      const noOrdersMessage = document.getElementById('no-orders-message');
+      noOrdersMessage.style.display = 'block';
+      noOrdersMessage.innerHTML = `
+        <i class="fas fa-exclamation-triangle"></i>
+        <h3>Error loading orders</h3>
+        <p>${message}</p>
+        <p>Please try again later or contact support if the issue persists.</p>
+      `;
+    }
+
+    // The rest of your functions remain the same
+  </script>
+</body>
+</html>
